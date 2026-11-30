@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **`RecallOptions.ExcludePaths`** leaves directories, files or globs out of
+  every retrieval arm (`exclude_paths`).
+- **`RecallOptions.IncludeLogs`** also returns memories kept out of recall
+  (`include_logs`), which retrieval now skips by default.
+- **`RecallOptions.NoFloor`** sends `min_score=0`: no relevance floor, the
+  ranked list filled to `Limit` — what `rank=fused` always did before. Left
+  unset, a question nothing answers returns no memories, on either path.
+- **`NewMemory.Recall`**: `new(bool)` (false) keeps a memory out of default
+  retrieval. Nil leaves what is stored.
+
+Needs a server with the retrieval-ranking change; an older one ignores the
+new parameters.
+
 ## v0.6.1 — 2026-10-08
 
 ### Fixed

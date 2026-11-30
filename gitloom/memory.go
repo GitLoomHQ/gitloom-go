@@ -349,10 +349,22 @@ type RecallOptions struct {
 	// by zone.
 	TZ string
 
-	// MinScore drops memories below this relevance. NoContext drops graph
-	// neighbours, leaving only what matched the query directly.
+	// MinScore drops memories below this relevance. Left at 0, the server's
+	// evidence floor still applies: a question nothing in memory answers
+	// returns no memories. NoFloor turns every floor off, MinScore's included,
+	// and fills Limit with the ranked list whatever its quality (it sends
+	// min_score=0). NoContext drops graph neighbours, leaving only what
+	// matched the query directly.
 	MinScore  float64
+	NoFloor   bool
 	NoContext bool
+	// ExcludePaths leaves directories, files or globs ("facts/context",
+	// "logs/*.md") out of every retrieval arm.
+	ExcludePaths []string
+	// IncludeLogs also returns memories written with Recall false (or
+	// recall: false / kind: log in their front matter), which retrieval
+	// skips by default.
+	IncludeLogs bool
 	// Detail "full" adds revision history, the last diff, relation snippets
 	// and cues.
 	Detail         string
@@ -390,7 +402,7 @@ func (o RecallOptions) query(fallbackNamespace string) url.Values {
 		q.Set("mode", o.Mode)
 	}
 	for key, vals := range map[string][]string{
-		"tiers": o.Tiers, "paths": o.Paths, "tags": o.Tags, "tags_all": o.TagsAll,
+		"tiers": o.Tiers, "paths": o.Paths, "tags": o.Tags, "tags_all": o.TagsAll, "exclude_paths": o.ExcludePaths,
 	} {
 		if len(vals) > 0 {
 			q.Set(key, strings.Join(vals, ","))
@@ -408,8 +420,14 @@ func (o RecallOptions) query(fallbackNamespace string) url.Values {
 	if o.TZ != "" {
 		q.Set("tz", o.TZ)
 	}
-	if o.MinScore > 0 {
+	switch {
+	case o.NoFloor:
+		q.Set("min_score", "0")
+	case o.MinScore > 0:
 		q.Set("min_score", strconv.FormatFloat(o.MinScore, 'g', -1, 64))
+	}
+	if o.IncludeLogs {
+		q.Set("include_logs", "1")
 	}
 	if o.NoContext {
 		q.Set("context", "0")

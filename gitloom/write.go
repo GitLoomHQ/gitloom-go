@@ -57,6 +57,11 @@ type NewMemory struct {
 	// ("spouse: facts/people/maya.md"). A link written before its target exists
 	// heals itself once the target is written.
 	Related []string `json:"related,omitempty"`
+	// Recall false keeps the memory out of default retrieval: a machine log,
+	// a scratch record, anything stored to be read by path rather than
+	// recalled. A recall with IncludeLogs still returns it. Nil leaves what is
+	// stored; new(bool) is false.
+	Recall *bool `json:"recall,omitempty"`
 }
 
 // When is a time as a write sends it. At and Unix send an instant, Day a

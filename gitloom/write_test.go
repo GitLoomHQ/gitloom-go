@@ -379,3 +379,21 @@ func TestGetReadsTagsAndTimes(t *testing.T) {
 		t.Errorf("untagged = %+v", bare)
 	}
 }
+
+func TestWriteSendsRecallOnlyWhenSet(t *testing.T) {
+	r, c := newRecorder(t, map[string]any{"status": "accepted"})
+	err := c.Write(context.Background(), []NewMemory{
+		{Path: "facts/context/loop/2026-11.md", Content: "tick", Recall: new(bool)},
+		{Path: "facts/people/maya.md", Content: "Maya rides a bicycle."},
+	}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ms := r.body["memories"].([]any)
+	if v, ok := ms[0].(map[string]any)["recall"]; !ok || v != false {
+		t.Errorf("recall = %v (sent %v), want false", v, ok)
+	}
+	if _, ok := ms[1].(map[string]any)["recall"]; ok {
+		t.Error("a memory that left Recall nil sent recall, which would overwrite what is stored")
+	}
+}

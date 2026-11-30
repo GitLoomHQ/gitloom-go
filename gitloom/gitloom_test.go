@@ -1123,3 +1123,26 @@ func TestCompactClampsWhenHistoryShrank(t *testing.T) {
 		t.Fatalf("history = %d, want 0", len(conv.history))
 	}
 }
+
+func TestRecallSendsTheFloorAndRecallFilters(t *testing.T) {
+	f := &fakeAPI{}
+	srv := httptest.NewServer(http.HandlerFunc(f.handle))
+	defer srv.Close()
+	c := New("k", WithBaseURL(srv.URL), WithNamespace("ns"))
+
+	for _, o := range []*RecallOptions{
+		{ExcludePaths: []string{"facts/context", "logs/*.md"}, IncludeLogs: true},
+		{NoFloor: true, MinScore: 0.4},
+	} {
+		if _, err := c.Recall(context.Background(), "x", o); err != nil {
+			t.Fatal(err)
+		}
+	}
+	q := f.retrieveQueries[0]
+	if q.Get("exclude_paths") != "facts/context,logs/*.md" || q.Get("include_logs") != "1" || q.Has("min_score") {
+		t.Errorf("filters: %v", q)
+	}
+	if q := f.retrieveQueries[1]; q.Get("min_score") != "0" {
+		t.Errorf("NoFloor sent min_score=%q, want 0", q.Get("min_score"))
+	}
+}

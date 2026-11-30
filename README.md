@@ -87,6 +87,12 @@ score is calibrated in `[0, 1]` — comparable across queries, so `MinScore`
 means the same thing every time. `Detail: "full"` adds git history with the
 last diff, labelled relation snippets and cues.
 
+A question nothing in memory answers comes back with no memories rather than
+the least-bad guesses; `NoFloor: true` fills `Limit` with the ranked list
+regardless. Memories written with `Recall: new(bool)` (false) — machine logs,
+scratch records — are left out unless `IncludeLogs` is set, and `ExcludePaths`
+leaves out any directories, files or globs.
+
 `Answer` meters as a chat rather than a read, and returns `ErrNoAnswer` rather
 than an empty string when the model finds nothing to say.
 
