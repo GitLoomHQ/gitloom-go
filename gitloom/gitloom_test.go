@@ -1142,7 +1142,7 @@ func TestRecallSendsTheFloorAndRecallFilters(t *testing.T) {
 	if q.Get("exclude_paths") != "facts/context,logs/*.md" || q.Get("include_logs") != "1" || q.Has("min_score") {
 		t.Errorf("filters: %v", q)
 	}
-	if q := f.retrieveQueries[1]; q.Get("min_score") != "0" {
-		t.Errorf("NoFloor sent min_score=%q, want 0", q.Get("min_score"))
+	if q := f.retrieveQueries[1]; q.Get("no_floor") != "1" || q.Get("min_score") != "0.4" {
+		t.Errorf("NoFloor with MinScore 0.4: %v", q)
 	}
 }

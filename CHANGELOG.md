@@ -8,9 +8,10 @@
   every retrieval arm (`exclude_paths`).
 - **`RecallOptions.IncludeLogs`** also returns memories kept out of recall
   (`include_logs`), which retrieval now skips by default.
-- **`RecallOptions.NoFloor`** sends `min_score=0`: no relevance floor, the
+- **`RecallOptions.NoFloor`** sends `no_floor=1`: no relevance floor, the
   ranked list filled to `Limit` — what `rank=fused` always did before. Left
   unset, a question nothing answers returns no memories, on either path.
+  `MinScore` keeps its meaning.
 - **`NewMemory.Recall`**: `new(bool)` (false) keeps a memory out of default
   retrieval. Nil leaves what is stored.
 

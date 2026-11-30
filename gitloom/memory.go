@@ -349,12 +349,12 @@ type RecallOptions struct {
 	// by zone.
 	TZ string
 
-	// MinScore drops memories below this relevance. Left at 0, the server's
-	// evidence floor still applies: a question nothing in memory answers
-	// returns no memories. NoFloor turns every floor off, MinScore's included,
-	// and fills Limit with the ranked list whatever its quality (it sends
-	// min_score=0). NoContext drops graph neighbours, leaving only what
-	// matched the query directly.
+	// MinScore drops memories below this relevance. Whatever it is, the
+	// server's relevance floor applies too: a question nothing in memory
+	// answers returns no memories. NoFloor turns that floor off and fills
+	// Limit with the ranked list whatever its quality (it sends no_floor=1).
+	// NoContext drops graph neighbours, leaving only what matched the query
+	// directly.
 	MinScore  float64
 	NoFloor   bool
 	NoContext bool
@@ -420,11 +420,11 @@ func (o RecallOptions) query(fallbackNamespace string) url.Values {
 	if o.TZ != "" {
 		q.Set("tz", o.TZ)
 	}
-	switch {
-	case o.NoFloor:
-		q.Set("min_score", "0")
-	case o.MinScore > 0:
+	if o.MinScore > 0 {
 		q.Set("min_score", strconv.FormatFloat(o.MinScore, 'g', -1, 64))
+	}
+	if o.NoFloor {
+		q.Set("no_floor", "1")
 	}
 	if o.IncludeLogs {
 		q.Set("include_logs", "1")
