@@ -76,6 +76,9 @@ type APIError struct {
 	// RetryAfter is a 429's Retry-After, zero when it sent none. Nothing is
 	// retried for you.
 	RetryAfter time.Duration
+	// body is the response as sent, for a caller that reads more than the
+	// envelope (a state conflict's current row).
+	body []byte
 }
 
 func (e *APIError) Error() string {
@@ -128,6 +131,7 @@ func (c *Client) request(ctx context.Context, method, path string, body, out any
 
 	if res.StatusCode >= 400 {
 		e := apiErrorFrom(res.StatusCode, raw)
+		e.body = raw
 		if res.StatusCode == http.StatusTooManyRequests {
 			e.RetryAfter = retryAfter(res.Header.Get("Retry-After"))
 		}
