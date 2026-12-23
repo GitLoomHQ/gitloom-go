@@ -87,8 +87,8 @@ func TestListStatePages(t *testing.T) {
 	}
 }
 
+// An empty listing sends no prefix and no cursor, which the server reads as
 // the whole namespace; a client without a namespace sends "default".
-// name, "default".
 func TestListStateWithoutPrefixSendsNone(t *testing.T) {
 	var got string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
